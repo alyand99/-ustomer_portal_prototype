@@ -1,0 +1,61 @@
+# Local task materials
+/ignored_info/
+
+# Node.js and frontend builds
+node_modules/
+.pnpm-store/
+.npm/
+.next/
+.vite/
+dist/
+build/
+*.tsbuildinfo
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+secrets/
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Logs, test reports and temporary files
+*.log
+logs/
+.cache/
+coverage/
+.coverage
+playwright-report/
+test-results/
+*.tmp
+
+# Local databases and uploads
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+uploads/
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
