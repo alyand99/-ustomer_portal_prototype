@@ -1,34 +1,24 @@
-// Synthetic electrical supplies. Prices in kopecks.
-const rows = [
-  ['Кабель медный 3×2,5', 'Кабель силовой ВВГнг(А)-LS 3×2,5 мм², ГОСТ 31996-2012', 200, 'м', 12000, '2 дня'],
-  ['Автомат 16 А', 'Выключатель автоматический двухполюсный C16, 6 кА', 20, 'шт.', 91000, '3 дня'],
-  ['Розетка с заземлением', 'Розетка двойная скрытой установки 16 А, белая', 30, 'шт.', 45000, '2 дня'],
-  ['Щит навесной', 'Щит распределительный металлический на 36 модулей IP54', 4, 'шт.', 490000, '5 дней'],
-  ['Гофра 20 мм', 'Труба гофрированная ПВХ с зондом, Ø20 мм', 300, 'м', 2800, '2 дня'],
-  ['Коробка монтажная', 'Коробка распределительная 100×100×50 мм, IP55', 40, 'шт.', 24000, null],
-  ['Светильник потолочный', 'Панель светодиодная 36 Вт, 4000 К, 595×595 мм', 10, 'шт.', 150000, '4 дня'],
-  ['Кабель-канал', 'Канал кабельный с крышкой 60×40 мм, белый', 100, 'м', 12000, '3 дня'],
-  ['УЗО 40 А', 'Выключатель дифференциального тока 40 А, 30 мА', 2, 'шт.', 574300, '5 дней'],
-  ['Реле контроля напряжения', 'Реле напряжения однофазное 63 А на DIN-рейку', 2, 'шт.', 320000, '7 дней'],
+import order from './order.json' with { type: 'json' }
+import { mapRequest } from './requestMapper.js'
+
+export const scenarios = [
+  { id: 'initial', label: 'Получена', visible: 0 },
+  { id: 'selection', label: 'Подбор товаров', visible: 5 },
+  { id: 'current', label: 'Счёт за 9 позиций', visible: order.items.length, issued: true },
 ]
 
-export const scenarios = ['Получена', 'Подбор товаров', 'Предложение готово']
-
 /** @returns {import('../application/contracts.js').IRequestRepository} */
-export function demoRepository(stage) {
+export function demoRepository(scenarioId) {
+  const scenario = scenarios.find(option => option.id === scenarioId)
   return {
     async getById(id) {
-      if (id !== '10452' || !scenarios[stage]) throw new Error('Заявка не найдена')
-      return {
-        number: id, company: 'ООО «Вектор Строй»', inn: '0000000000', kpp: '000000000',
-        address: 'г. Москва, ул. Примерная, д. 1', stage,
-        payment: stage ? 'Не оплачен' : 'Счёт не выставлен',
-        invoice: stage ? '10452-' + stage : null,
-        items: rows.map(([requested, name, quantity, unit, price, shipment], i) => ({
-          id: i + 1, requested, quantity, unit,
-          offer: stage === 0 || (stage === 1 && i === 9) ? null : {name, price, shipment},
-        })),
-      }
+      if (id !== order.number || !scenario) throw new Error('Заявка не найдена')
+      return mapRequest({
+        ...order,
+        invoice: scenario.issued ? order.invoice : null,
+        documentId: 'invoice-demo',
+        items: order.items.map((row, i) => i < scenario.visible ? row : { ...row, status: 'pending' }),
+      })
     },
   }
 }
