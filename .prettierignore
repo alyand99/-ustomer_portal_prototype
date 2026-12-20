@@ -1,0 +1,7 @@
+ignored_info/
+dist/
+build/
+coverage/
+package-lock.json
+src/infrastructure/order.json
+*.md

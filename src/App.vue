@@ -9,7 +9,11 @@ import InvoiceSummary from './presentation/InvoiceSummary.vue'
 import RequestProgress from './presentation/RequestProgress.vue'
 import RequestItems from './RequestItems.vue'
 
-const props = defineProps({ repository: Function, scenarios: Array, invoices: Object })
+const props = defineProps({
+  repository: { type: Function, required: true },
+  scenarios: { type: Array, required: true },
+  invoices: { type: Object, required: true },
+})
 const scenario = ref('current')
 const request = ref(null)
 const failed = ref(false)
@@ -35,27 +39,42 @@ watch(scenario, load, { immediate: true })
 </script>
 
 <template>
-  <header><nav>
-    <strong class="logo"><Layers :size="29" />Контур<span>снаб</span></strong><div class="brand">Кабинет покупателя</div>
-    <OnboardingTour :ready="!!request" />
-    <DemoSelector v-model="scenario" :scenarios="scenarios" />
-  </nav></header>
+  <header>
+    <nav>
+      <strong class="logo"><Layers :size="29" />Контур<span>снаб</span></strong>
+      <div class="brand">Кабинет покупателя</div>
+      <OnboardingTour :ready="!!request" />
+      <DemoSelector v-model="scenario" :scenarios="scenarios" />
+    </nav>
+  </header>
   <main v-if="request">
-    <div class="title"><h1>Заявка № {{ request.number }}</h1><span>Демо-данные</span></div>
+    <div class="title">
+      <h1>Заявка № {{ request.number }}</h1>
+      <span>Демо-данные</span>
+    </div>
     <div class="layout">
-      <RequestProgress :summary="summary" :invoice="request.invoice" @pending="products.showPending()" />
+      <RequestProgress
+        :summary="summary"
+        :invoice="request.invoice"
+        @pending="products.showPending()"
+      />
       <aside>
         <InvoiceSummary :summary="summary" :invoice="request.invoice" :url="documentUrl" />
-        <CompanyDetails v-if="request.buyer === request.payer" :company="request.payer" role-label="Покупатель и плательщик" />
+        <CompanyDetails
+          v-if="request.buyer === request.payer"
+          :company="request.payer"
+          role-label="Покупатель и плательщик"
+        />
         <template v-else>
           <CompanyDetails :company="request.buyer" role-label="Покупатель" />
           <CompanyDetails :company="request.payer" role-label="Плательщик" />
         </template>
-
       </aside>
       <RequestItems ref="products" :key="scenario" :items="request.items" />
     </div>
   </main>
-  <main v-else-if="failed" role="alert">Не удалось загрузить заявку. <button @click="load">Повторить</button></main>
+  <main v-else-if="failed" role="alert">
+    Не удалось загрузить заявку. <button @click="load">Повторить</button>
+  </main>
   <main v-else>Загружаем заявку…</main>
 </template>

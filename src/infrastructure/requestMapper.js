@@ -13,7 +13,6 @@ export function parsePaymentStatus(value) {
   }
 }
 
-
 function company({ name, inn, kpp, address, email }) {
   return { name, inn, kpp, address, email }
 }
@@ -25,16 +24,26 @@ export function mapRequest(order) {
     number: order.number,
     buyer: order.buyer ? company(order.buyer) : payer,
     payer,
-    invoice: order.invoice ? {
-      number: order.invoice,
-      documentId: order.documentId ?? null,
-      paymentStatus: parsePaymentStatus(order.paymentStatus),
-    } : null,
-    items: order.items.map(row => ({
-      id: row.id, requested: row.clientName, quantity: row.quantity, unit: row.unit,
-      offer: row.status === 'matched' ? {
-        name: row.supplierName, price: row.unitPriceKopecks, shipment: row.shippingEta ?? null,
-      } : null,
+    invoice: order.invoice
+      ? {
+          number: order.invoice,
+          documentId: order.documentId ?? null,
+          paymentStatus: parsePaymentStatus(order.paymentStatus),
+        }
+      : null,
+    items: order.items.map((row) => ({
+      id: row.id,
+      requested: row.clientName,
+      quantity: row.quantity,
+      unit: row.unit,
+      offer:
+        row.status === 'matched'
+          ? {
+              name: row.supplierName,
+              price: row.unitPriceKopecks,
+              shipment: row.shippingEta ?? null,
+            }
+          : null,
     })),
   }
 }

@@ -9,7 +9,7 @@ export const scenarios = [
 
 /** @returns {import('../application/contracts.js').IRequestRepository} */
 export function demoRepository(scenarioId) {
-  const scenario = scenarios.find(option => option.id === scenarioId)
+  const scenario = scenarios.find((option) => option.id === scenarioId)
   return {
     async getById(id) {
       if (id !== order.number || !scenario) throw new Error('Заявка не найдена')
@@ -17,7 +17,9 @@ export function demoRepository(scenarioId) {
         ...order,
         invoice: scenario.issued ? order.invoice : null,
         documentId: 'invoice-demo',
-        items: order.items.map((row, i) => i < scenario.visible ? row : { ...row, status: 'pending' }),
+        items: order.items.map((row, i) =>
+          i < scenario.visible ? row : { ...row, status: 'pending' },
+        ),
       })
     },
   }

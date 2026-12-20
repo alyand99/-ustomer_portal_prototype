@@ -2,7 +2,6 @@
  * @typedef {{number:string, documentId:string|null, paymentStatus:PaymentStatus}} Invoice
  */
 
-
 /** @typedef {{name:string, inn:string, kpp:string, address:string, email:string}} Company
  * @typedef {{name:string, price:number, shipment:string|null}} SupplierOffer
  * @typedef {{id:number, requested:string, quantity:number, unit:string, offer:SupplierOffer|null}} RequestItem
@@ -26,7 +25,7 @@ export function amount(item) {
 
 /** @param {RequestItem[]} items */
 export function summarize(items) {
-  const priced = items.filter(item => item.offer !== null)
+  const priced = items.filter((item) => item.offer !== null)
   return {
     status: matchingStatus(priced.length, items.length),
     matched: priced.length,

@@ -7,10 +7,19 @@ import { mapRequest, parsePaymentStatus } from '../src/infrastructure/requestMap
 import { demoRepository } from '../src/infrastructure/demo.js'
 import source from '../src/infrastructure/order.json' with { type: 'json' }
 
-for (const [stage, matched, total] of [['initial',0,null], ['selection',5,6061400], ['current',9,13178600]]) {
+for (const [stage, matched, total] of [
+  ['initial', 0, null],
+  ['selection', 5, 6061400],
+  ['current', 9, 13178600],
+]) {
   test('Сценарий ' + stage, async () => {
     const request = await demoRepository(stage).getById('853933')
-    assert.deepEqual(summarize(request.items), {status: matched ? 'partially_matched' : 'received', matched, pending:10-matched, total})
+    assert.deepEqual(summarize(request.items), {
+      status: matched ? 'partially_matched' : 'received',
+      matched,
+      pending: 10 - matched,
+      total,
+    })
     if (stage !== 'current') assert.equal(request.invoice, null)
   })
 }
@@ -45,7 +54,10 @@ test('Неизвестный или отсутствующий статус не
 test('Покупатель и плательщик могут совпадать или различаться', () => {
   const shared = mapRequest(source)
   assert.equal(shared.buyer, shared.payer)
-  const separate = mapRequest({ ...source, buyer: { ...source.payer, name: 'Покупатель', inn: '1111111111' } })
+  const separate = mapRequest({
+    ...source,
+    buyer: { ...source.payer, name: 'Покупатель', inn: '1111111111' },
+  })
   assert.equal(separate.buyer.inn, '1111111111')
   assert.equal(separate.payer.inn, source.payer.inn)
 })
